@@ -1,5 +1,3 @@
-version: "3.8"
-
 services:
   free5gc-upf:
     container_name: upf
@@ -200,43 +198,43 @@ services:
       - free5gc-nrf
       - free5gc-webui
 
-  free5gc-n3iwf:
-    container_name: n3iwf
-    image: free5gc/n3iwf:v4.2.0
-    command: ./n3iwf -c ./config/n3iwfcfg.yaml
-    volumes:
-      - ./config/n3iwfcfg.yaml:/free5gc/config/n3iwfcfg.yaml
-      - ./config/n3iwf-ipsec.sh:/free5gc/n3iwf-ipsec.sh
-    environment:
-      GIN_MODE: release
-    cap_add:
-      - NET_ADMIN
-    networks:
-      privnet:
-        ipv4_address: 10.100.200.15
-        aliases:
-          - n3iwf.free5gc.org
-    depends_on:
-      - free5gc-amf
-      - free5gc-smf
-      - free5gc-upf
+  # free5gc-n3iwf:
+  #   container_name: n3iwf
+  #   image: free5gc/n3iwf:v4.2.0
+  #   command: ./n3iwf -c ./config/n3iwfcfg.yaml
+  #   volumes:
+  #     - ./config/n3iwfcfg.yaml:/free5gc/config/n3iwfcfg.yaml
+  #     - ./config/n3iwf-ipsec.sh:/free5gc/n3iwf-ipsec.sh
+  #   environment:
+  #     GIN_MODE: release
+  #   cap_add:
+  #     - NET_ADMIN
+  #   networks:
+  #     privnet:
+  #       ipv4_address: 10.100.200.15
+  #       aliases:
+  #         - n3iwf.free5gc.org
+  #   depends_on:
+  #     - free5gc-amf
+  #     - free5gc-smf
+  #     - free5gc-upf
 
-  free5gc-tngf:
-    container_name: tngf
-    image: free5gc/tngf:v4.2.0
-    command: ./tngf -c ./config/tngfcfg.yaml
-    volumes:
-      - ./config/tngfcfg.yaml:/free5gc/config/tngfcfg.yaml
-      - ./cert:/free5gc/cert
-    environment:
-      GIN_MODE: release
-    cap_add:
-      - NET_ADMIN
-    network_mode: host
-    depends_on:
-      - free5gc-amf
-      - free5gc-smf
-      - free5gc-upf
+  # free5gc-tngf:
+  #   container_name: tngf
+  #   image: free5gc/tngf:v4.2.0
+  #   command: ./tngf -c ./config/tngfcfg.yaml
+  #   volumes:
+  #     - ./config/tngfcfg.yaml:/free5gc/config/tngfcfg.yaml
+  #     - ./cert:/free5gc/cert
+  #   environment:
+  #     GIN_MODE: release
+  #   cap_add:
+  #     - NET_ADMIN
+  #   network_mode: host
+  #   depends_on:
+  #     - free5gc-amf
+  #     - free5gc-smf
+  #     - free5gc-upf
 
   free5gc-nef:
     container_name: nef
@@ -279,42 +277,116 @@ services:
       - db
       - free5gc-nrf
 
-  ueransim:
-    container_name: ueransim
+  # ueransim:
+  #   container_name: ueransim
+  #   image: free5gc/ueransim:latest
+  #   command: ./nr-gnb -c ./config/gnbcfg.yaml
+  #   volumes:
+  #     - ./config/gnbcfg.yaml:/ueransim/config/gnbcfg.yaml
+  #     - ./config/uecfg.yaml:/ueransim/config/uecfg.yaml
+  #   cap_add:
+  #     - NET_ADMIN
+  #   devices:
+  #     - "/dev/net/tun"
+  #   networks:
+  #     privnet:
+  #       aliases:
+  #         - gnb.free5gc.org
+  #   depends_on:
+  #     - free5gc-amf
+  #     - free5gc-upf
+
+
+  gnb1:
+    container_name: gnb1
     image: free5gc/ueransim:latest
-    command: ./nr-gnb -c ./config/gnbcfg.yaml
+    command: ./nr-gnb -c ./config/gnb1cfg.yaml
     volumes:
-      - ./config/gnbcfg.yaml:/ueransim/config/gnbcfg.yaml
-      - ./config/uecfg.yaml:/ueransim/config/uecfg.yaml
+      - ./config/UERANSIM/:/ueransim/config/
     cap_add:
       - NET_ADMIN
     devices:
-      - "/dev/net/tun"
+      - "/dev/net/tun" # Needed because UEs will create tun interfaces here
     networks:
       privnet:
         aliases:
-          - gnb.free5gc.org
+          - gnb1.free5gc.org
     depends_on:
       - free5gc-amf
       - free5gc-upf
 
-  n3iwue:
-    container_name: n3iwue
-    image: free5gc/n3iwue:latest
-    command: bash -c "ip route del default && ip route add default via 10.100.200.1 dev eth0 metric 203 && sleep infinity"
+
+  gnb2:
+    container_name: gnb2
+    image: free5gc/ueransim:latest
+    command: ./nr-gnb -c ./config/gnb2cfg.yaml
     volumes:
-      - ./config/n3uecfg.yaml:/n3iwue/config/n3ue.yaml
+      - ./config/UERANSIM/:/ueransim/config/
     cap_add:
       - NET_ADMIN
     devices:
       - "/dev/net/tun"
     networks:
       privnet:
-        ipv4_address: 10.100.200.203
         aliases:
-          - n3ue.free5gc.org
+          - gnb2.free5gc.org
     depends_on:
-      - free5gc-n3iwf
+      - free5gc-amf
+      - free5gc-upf
+
+  gnb3:
+    container_name: gnb3
+    image: free5gc/ueransim:latest
+    command: ./nr-gnb -c ./config/gnb3cfg.yaml
+    volumes:
+      - ./config/UERANSIM/:/ueransim/config/
+    cap_add:
+      - NET_ADMIN
+    devices:
+      - "/dev/net/tun"
+    networks:
+      privnet:
+        aliases:
+          - gnb3.free5gc.org
+    depends_on:
+      - free5gc-amf
+      - free5gc-upf
+
+  gnb4:
+    container_name: gnb4
+    image: free5gc/ueransim:latest
+    command: ./nr-gnb -c ./config/gnb4cfg.yaml
+    volumes:
+      - ./config/UERANSIM/:/ueransim/config/
+    cap_add:
+      - NET_ADMIN
+    devices:
+      - "/dev/net/tun"
+    networks:
+      privnet:
+        aliases:
+          - gnb4.free5gc.org
+    depends_on:
+      - free5gc-amf
+      - free5gc-upf
+
+  # n3iwue:
+  #   container_name: n3iwue
+  #   image: free5gc/n3iwue:latest
+  #   command: bash -c "ip route del default && ip route add default via 10.100.200.1 dev eth0 metric 203 && sleep infinity"
+  #   volumes:
+  #     - ./config/n3uecfg.yaml:/n3iwue/config/n3ue.yaml
+  #   cap_add:
+  #     - NET_ADMIN
+  #   devices:
+  #     - "/dev/net/tun"
+  #   networks:
+  #     privnet:
+  #       ipv4_address: 10.100.200.203
+  #       aliases:
+  #         - n3ue.free5gc.org
+  #   depends_on:
+  #     - free5gc-n3iwf
 
 networks:
   privnet:
