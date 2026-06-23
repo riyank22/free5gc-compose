@@ -279,7 +279,7 @@ services:
 
   # ueransim:
   #   container_name: ueransim
-  #   image: free5gc/ueransim:latest
+  #   image: free5gc/ueransim:v4.2.0
   #   command: ./nr-gnb -c ./config/gnbcfg.yaml
   #   volumes:
   #     - ./config/gnbcfg.yaml:/ueransim/config/gnbcfg.yaml
@@ -299,7 +299,7 @@ services:
 
   gnb1:
     container_name: gnb1
-    image: free5gc/ueransim:latest
+    image: free5gc/ueransim:v4.2.0
     command: ./nr-gnb -c ./config/gnb1cfg.yaml
     volumes:
       - ./config/UERANSIM/:/ueransim/config/
@@ -318,7 +318,7 @@ services:
 
   gnb2:
     container_name: gnb2
-    image: free5gc/ueransim:latest
+    image: free5gc/ueransim:v4.2.0
     command: ./nr-gnb -c ./config/gnb2cfg.yaml
     volumes:
       - ./config/UERANSIM/:/ueransim/config/
@@ -336,7 +336,7 @@ services:
 
   gnb3:
     container_name: gnb3
-    image: free5gc/ueransim:latest
+    image: free5gc/ueransim:v4.2.0
     command: ./nr-gnb -c ./config/gnb3cfg.yaml
     volumes:
       - ./config/UERANSIM/:/ueransim/config/
@@ -354,7 +354,7 @@ services:
 
   gnb4:
     container_name: gnb4
-    image: free5gc/ueransim:latest
+    image: free5gc/ueransim:v4.2.0
     command: ./nr-gnb -c ./config/gnb4cfg.yaml
     volumes:
       - ./config/UERANSIM/:/ueransim/config/
